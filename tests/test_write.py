@@ -7,7 +7,7 @@ from os import close, remove
 from tempfile import mkstemp
 import sys
 sys.path.append('..')
-from .support import open_file
+from tests.support import open_file
 
 
 class TestOfxWrite(TestCase):

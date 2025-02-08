@@ -128,26 +128,19 @@ Development
 
 Prerequisites::
   # Ubuntu
-  sudo apt-get install python-beautifulsoup python-nose python-coverage-test-runner
+  sudo apt-get install python-beautifulsoup python-coverage-test-runner
   # Python 3 (pip)
-  pip install BeautifulSoup4 six lxml nose coverage
+  pip install BeautifulSoup4 six lxml coverage
   # Python 2 (pip)
-  pip install BeautifulSoup six nose coverage
+  pip install BeautifulSoup six coverage
 
 The `six` package is required for python 2.X compatibility
 
 Tests:
-Simply running the ``nosetests`` command should run the tests.
 
 .. code:: bash
 
-  nosetests
-
-If you don't have nose installed, the following might also work:
-
-.. code:: bash
-
-  python -m unittest tests.test_parse
+  python3 -m unittest discover tests
 
 Test Coverage Report:
 
