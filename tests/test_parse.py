@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.abspath('..'))
 
 import six
 
-from .support import open_file
+from tests.support import open_file
 from ofxparse import OfxParser, AccountType, Account, Statement, Transaction
 from ofxparse.ofxparse import OfxFile, OfxPreprocessedFile, OfxParserException, soup_maker
 
