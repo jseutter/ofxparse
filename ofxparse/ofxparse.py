@@ -27,6 +27,9 @@ try:
     from bs4 import BeautifulSoup
 
     def soup_maker(fh):
+        from bs4 import XMLParsedAsHTMLWarning
+        import warnings
+        warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
         return BeautifulSoup(fh, 'html.parser')
 except ImportError:
     from BeautifulSoup import BeautifulStoneSoup
