@@ -313,6 +313,7 @@ class Transaction(object):
         self.type = ''
         self.date = None
         self.user_date = None
+        self.avail_date = None
         self.amount = None
         self.id = ''
         self.memo = ''
@@ -1041,6 +1042,19 @@ class OfxParser(object):
                     user_date_tag.contents[0].strip())
             except IndexError:
                 raise OfxParserException("Invalid Transaction User Date")
+            except ValueError:
+                ve = sys.exc_info()[1]
+                raise OfxParserException(str(ve))
+            except TypeError:
+                pass
+
+        avail_date_tag = txn_ofx.find('dtavail')
+        if hasattr(avail_date_tag, "contents"):
+            try:
+                transaction.avail_date = cls.parseOfxDateTime(
+                    avail_date_tag.contents[0].strip())
+            except IndexError:
+                raise OfxParserException("Invalid Transaction Availability Date")
             except ValueError:
                 ve = sys.exc_info()[1]
                 raise OfxParserException(str(ve))

@@ -74,6 +74,7 @@ Here's a sample program
     transaction.type
     transaction.date
     transaction.user_date
+    transaction.avail_date        # DTAVAIL, or None if omitted
     transaction.amount
     transaction.id
     transaction.memo
