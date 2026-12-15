@@ -411,6 +411,28 @@ class TestStatement(TestCase):
 
 
 class TestParseTransaction(TestCase):
+    def testAvailabilityDate(self):
+        template = '''<STMTTRN>
+<TRNTYPE>DEP</TRNTYPE>
+<DTPOSTED>20240401</DTPOSTED>
+%s
+<TRNAMT>10</TRNAMT>
+<FITID>1</FITID>
+</STMTTRN>'''
+
+        class Parser(OfxParser):
+            custom_date_format = None
+
+        def parse(field):
+            return Parser.parseTransaction(
+                soup_maker(template % field).find('stmttrn'))
+
+        transaction = parse('<DTAVAIL>20240402100000[-5:EST]</DTAVAIL>')
+        self.assertEqual(datetime(2024, 4, 2, 15), transaction.avail_date)
+        self.assertEqual(datetime(2024, 4, 1), transaction.date)
+        self.assertIsNone(parse('').avail_date)
+        self.assertRaises(OfxParserException, parse, '<DTAVAIL></DTAVAIL>')
+
     def testThatParseTransactionReturnsATransaction(self):
         input = '''
 <STMTTRN>
