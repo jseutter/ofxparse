@@ -62,7 +62,7 @@ def save_pos(fh):
 class OfxFile(object):
     def __init__(self, fh):
         """
-        fh should be a seekable file-like byte stream object
+        fh should be a seekable binary or text stream
         """
         self.headers = odict.OrderedDict()
         self.fh = fh
@@ -72,30 +72,34 @@ class OfxFile(object):
         if not hasattr(self.fh, "seek"):
             return  # fh is not a file object, we're doomed.
 
-        # If the file handler is text stream, convert to bytes one:
-        first = self.fh.read(1)
         self.fh.seek(0)
-        if not isinstance(first, bytes):
-            self.fh = six.BytesIO(six.b(self.fh.read()))
-
         with save_pos(self.fh):
             self.read_headers()
-            self.handle_encoding()
             self.replace_NONE_headers()
 
     def read_headers(self):
         head_data = self.fh.read(1024 * 10)
-        head_data = head_data[:head_data.find(six.b('<'))]
+        is_binary = isinstance(head_data, bytes)
+        if is_binary:
+            declaration = re.match(
+                br"""<\?xml\s+[^>]*?\bencoding\s*=\s*["']([^"']+)["']""",
+                head_data, re.IGNORECASE)
+            if declaration:
+                # The XML declaration isn't an OFX header for the writer.
+                encoding = declaration.group(1).decode('ascii')
+                self.fh = codecs.lookup(encoding).streamreader(self.fh)
+                return
 
+        head_data = head_data.partition(b'<' if is_binary else u'<')[0]
         for line in head_data.splitlines():
-            # Newline?
-            if line.strip() == six.b(""):
+            if not line.strip():
                 break
+            header, value = line.split(b':' if is_binary else u':')
+            self.headers[header.strip().upper()] = value.strip()
 
-            header, value = line.split(six.b(":"))
-            header, value = header.strip().upper(), value.strip()
-
-            self.headers[header] = value
+        # Text streams have already been decoded by the caller.
+        if is_binary:
+            self.handle_encoding()
 
     def handle_encoding(self):
         """
