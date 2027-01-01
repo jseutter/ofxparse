@@ -127,6 +127,12 @@ NEWFILEUID:NONE
 class TestOfxPreprocessedFile(TestOfxFile):
     OfxFileCls = OfxPreprocessedFile
 
+    def testSelfClosingTags(self):
+        data = b"<OFX><MEMO/><NAME>First<MEMO /><NAME>Second</OFX>"
+        expected = ("<OFX><MEMO/><NAME>First</NAME>"
+                    "<MEMO /><NAME>Second</NAME></OFX>")
+        self.assertEqual(self.OfxFileCls(six.BytesIO(data)).fh.read(), expected)
+
     def testPreprocess(self):
         fh = six.BytesIO(six.b("""OFXHEADER:100
 DATA:OFXSGML

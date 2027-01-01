@@ -166,7 +166,7 @@ class OfxPreprocessedFile(OfxFile):
         # close all tags that don't have closing tags and
         # leave all other data intact
         last_open_tag = None
-        tokens = re.split(r'(?i)(</?[a-z0-9_\.]+>)', ofx_string)
+        tokens = re.split(r'(?i)(</?[a-z0-9_\.]+(?:\s*/)?>)', ofx_string)
         new_fh = StringIO()
         for token in tokens:
             is_closing_tag = token.startswith('</')
@@ -174,7 +174,7 @@ class OfxPreprocessedFile(OfxFile):
             is_cdata = token.startswith('<!')
             is_tag = token.startswith('<') and not is_cdata
             is_open_tag = is_tag and not is_closing_tag \
-                and not is_processing_tag
+                and not is_processing_tag and not token.endswith('/>')
             if is_tag:
                 if last_open_tag is not None:
                     new_fh.write("</%s>" % last_open_tag)
