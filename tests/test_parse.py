@@ -123,6 +123,20 @@ NEWFILEUID:NONE
         ofx_file = self.OfxFileCls(fh)
         self.assertEqual(len(ofx_file.headers.keys()), 2)
 
+    def testXmlDeclarationEncoding(self):
+        for encoding in ('UTF-8', 'ISO-8859-1'):
+            xml = u'<?xml version="1.0" encoding="%s"?>\n<OFX><NAME>Caf\u00e9</NAME></OFX>' % encoding
+            ofx_file = self.OfxFileCls(six.BytesIO(xml.encode(encoding)))
+            self.assertNotIn('ENCODING', ofx_file.headers)
+            self.assertIn(u'Caf\u00e9', ofx_file.fh.read())
+
+    def testDecodedText(self):
+        for header in (u'OFXHEADER:100\nENCODING:UTF-8\n\n',
+                       u'<?xml version="1.0" encoding="UTF-8"?>\n'):
+            text = header + u'<OFX><NAME>Synth\u010dar</NAME></OFX>'
+            ofx_file = self.OfxFileCls(six.StringIO(text))
+            self.assertIn(u'Synth\u010dar', ofx_file.fh.read())
+
 
 class TestOfxPreprocessedFile(TestOfxFile):
     OfxFileCls = OfxPreprocessedFile
