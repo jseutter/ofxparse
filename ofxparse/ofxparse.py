@@ -319,6 +319,8 @@ class Transaction(object):
         self.sic = None
         self.mcc = ''
         self.checknum = ''
+        self.currency = None
+        self.currate = decimal.Decimal('1')
 
     def __repr__(self):
         return "<Transaction units=" + str(self.amount) + ">"
@@ -1086,6 +1088,24 @@ class OfxParser(object):
             except IndexError:
                 raise OfxParserException(six.u("Empty Check (or other reference) \
                     number"))
+
+        currency_tag = txn_ofx.find('currency')
+        if currency_tag is not None:
+            symbol = currency_tag.find('cursym')
+            # Some banks supply the symbol directly in CURRENCY.
+            if symbol is None and not currency_tag.find(True):
+                symbol = currency_tag
+            if symbol is not None and symbol.string:
+                transaction.currency = symbol.string.strip().upper() or None
+
+            rate_tag = currency_tag.find('currate')
+            if rate_tag is not None:
+                try:
+                    rate = cls.toDecimal(rate_tag)
+                except (IndexError, TypeError, decimal.InvalidOperation):
+                    transaction.currate = None
+                else:
+                    transaction.currate = rate if rate.is_finite() else None
 
         return transaction
 
