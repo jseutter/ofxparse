@@ -220,6 +220,20 @@ class TestParse(TestCase):
         self.assertEqual('CHECKING', ofx.accounts[0].account_type)
         self.assertEqual('SAVINGS', ofx.accounts[1].account_type)
 
+    def test_parse_transaction_currency(self):
+        with open_file('creditcard_currency.ofx') as f:
+            ofx = OfxParser.parse(f)
+        txns = ofx.account.statement.transactions
+        self.assertEqual('USD', txns[0].currency)
+        self.assertIsNone(txns[1].currency)
+        self.assertEqual(Decimal('1'), txns[1].currate)
+        self.assertEqual('EUR', txns[2].currency)
+        self.assertEqual(Decimal('5.25'), txns[2].currate)
+        self.assertEqual('EUR', txns[3].currency)
+        self.assertIsNone(txns[3].currate)
+        self.assertEqual('GBP', txns[4].currency)
+        self.assertEqual(Decimal('1.00'), txns[4].currate)
+
 
 class TestStringToDate(TestCase):
     ''' Test the string to date parser '''
@@ -411,6 +425,21 @@ class TestStatement(TestCase):
 
 
 class TestParseTransaction(TestCase):
+    def test_invalid_currency_rates(self):
+        for rate in ('', 'NaN', 'Infinity', 'bad', '<X>1</X>'):
+            txn = soup_maker("""
+<STMTTRN>
+ <TRNTYPE>POS</TRNTYPE>
+ <DTPOSTED>20090401122017</DTPOSTED>
+ <TRNAMT>-6.60</TRNAMT>
+ <FITID>1</FITID>
+ <CURRENCY><CURRATE>%s</CURRATE><CURSYM>EUR</CURSYM></CURRENCY>
+</STMTTRN>""" % rate)
+            transaction = OfxParser.parseTransaction(txn.find('stmttrn'))
+            self.assertIsNone(transaction.currate, rate)
+            self.assertEqual('EUR', transaction.currency)
+            self.assertEqual(Decimal('-6.60'), transaction.amount)
+
     def testThatParseTransactionReturnsATransaction(self):
         input = '''
 <STMTTRN>
